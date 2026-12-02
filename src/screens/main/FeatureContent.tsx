@@ -90,8 +90,10 @@ export const FeatureContent = ({ navigation, route }: Props) => {
   const { data: chaptersData, isLoading: chaptersLoading } = useGetChaptersBySubjectId(
     // Content-list features (e.g. Hidden Links) show only chapters that have content, in every flow,
     // so free and premium users see the same chapter list.
-    { subjectId: selectedSubject?.id, classId: selectedClass?.id, freeOnly, featureType, withContent: !isQuestionBased && featureType !== 'explanation' },
-    { enabled: !!selectedSubject && !!selectedClass }
+    // Free demo: there is no class step — both classes' demo chapters are fetched together
+    // (the server lists every chapter that has free content when classId is omitted).
+    { subjectId: selectedSubject?.id, classId: freeOnly ? undefined : selectedClass?.id, freeOnly, featureType, withContent: !isQuestionBased && featureType !== 'explanation' },
+    { enabled: !!selectedSubject && (freeOnly || !!selectedClass) }
   );
   const { data: contentData, isLoading: contentLoading } = useGetFeatureContent(
     { featureType, chapterId: selectedChapter?.id },
@@ -139,8 +141,15 @@ export const FeatureContent = ({ navigation, route }: Props) => {
   const classes = classesData?.data || [];
   const allChapters: TChapter[] = chaptersData?.data || [];
   // Free section: the server already returns only chapters the admin put free content in;
-  // the chapter's own PREMIUM/LOCKED status must not hide or lock them here.
-  const chapters: TChapter[] = allChapters;
+  // the chapter's own PREMIUM/LOCKED status must not hide or lock them here. Both classes
+  // are listed together, Class 11 first, each in chapter order.
+  const chapters: TChapter[] = freeOnly
+    ? [...allChapters].sort((a: any, b: any) => {
+        const ca = classes.find((c: any) => c.id === a.classId)?.name || '';
+        const cb = classes.find((c: any) => c.id === b.classId)?.name || '';
+        return ca === cb ? (a.number || 0) - (b.number || 0) : ca.localeCompare(cb);
+      })
+    : allChapters;
   const contents: TFeatureContent[] = (contentData as any)?.data || [];
   // Merge exercise_questions + questions table data
   const exerciseQFromTable: TExerciseQuestion[] = exerciseQData?.data || [];
@@ -183,6 +192,12 @@ export const FeatureContent = ({ navigation, route }: Props) => {
 
   const handleSubjectPress = (sub: any) => {
     setSelectedSubject(sub);
+    if (freeOnly) {
+      // Free demo: skip the class popup; chapters of both classes open together.
+      setSelectedClass(null);
+      setStep('chapter');
+      return;
+    }
     setShowClassModal(true);
   };
   const handleClassSelect = (cls: any) => {
@@ -191,6 +206,13 @@ export const FeatureContent = ({ navigation, route }: Props) => {
     setStep('chapter');
   };
   const handleChapterPress = (ch: any) => {
+    // Free demo lists chapters of both classes: adopt the pressed chapter's own class so
+    // every later step (topics, tests, content) works exactly as if it had been selected.
+    if (freeOnly) {
+      const chClass = classes.find((c: any) => c.id === (ch as any).classId);
+      if (chClass && selectedClass?.id !== chClass.id) setSelectedClass(chClass);
+    }
+    const effClassId = freeOnly ? ((ch as any).classId || selectedClass?.id || '') : (selectedClass?.id || '');
     if (isQuestionBased) {
       if (featureType === 'revision_recall') {
         // Revision Recall — show Topics list, then MCQ per topic
@@ -203,7 +225,7 @@ export const FeatureContent = ({ navigation, route }: Props) => {
           subjectName: selectedSubject?.name || 'Subject',
           subjectEmoji: SUBJECT_EMOJI[selectedSubject?.name?.trim().toLowerCase()] || '📘',
           subjectId: selectedSubject?.id || '',
-          classId: selectedClass?.id || '',
+          classId: effClassId,
           chapterId: ch.id,
           chapterName: ch.name,
           chapterNum: String(ch.number).padStart(2, '0'),
@@ -519,6 +541,7 @@ export const FeatureContent = ({ navigation, route }: Props) => {
                       </LinearGradient>
                       <View style={{ flex: 1 }}>
                         <Text style={s.chName} numberOfLines={1}>{ch.name}</Text>
+                        {freeOnly && <Text style={{ fontSize: 10, color: '#2E7D32', fontWeight: '700', marginTop: 2 }}>{classes.find((c: any) => c.id === (ch as any).classId)?.name || ''}</Text>}
                         {isChLocked && hasPremium && <Text style={{ fontSize: 10, color: '#999', fontWeight: '600', marginTop: 2 }}>🔜 Learn one step at a time</Text>}
                         {isChLocked && !hasPremium && <Text style={{ fontSize: 10, color: '#C62828', fontWeight: '600', marginTop: 2 }}>🔒 Go to Premium</Text>}
                         {!isChLocked && !hasPremium && !freeOnly && <Text style={{ fontSize: 10, color: '#C62828', fontWeight: '600', marginTop: 2 }}>🔒 Go to Premium</Text>}
