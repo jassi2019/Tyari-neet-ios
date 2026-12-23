@@ -112,9 +112,9 @@ export const Library = ({ navigation }: LibraryProps) => {
                   </Text>
                   <TouchableOpacity
                     style={styles.ctaBtn}
-                    onPress={() => navigation.navigate('MainTabs', { screen: 'HomeTab' })}
+                    onPress={() => navigation.navigate('MainTabs', { screen: 'SubjectsTab' })}
                   >
-                    <Text style={styles.ctaBtnText}>Explore Content</Text>
+                    <Text style={styles.ctaBtnText}>Browse Topics</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
