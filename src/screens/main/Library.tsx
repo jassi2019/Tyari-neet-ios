@@ -108,13 +108,13 @@ export const Library = ({ navigation }: LibraryProps) => {
                   <Text style={styles.emptyIcon}>🔖</Text>
                   <Text style={styles.emptyTitle}>No Bookmarks Yet</Text>
                   <Text style={styles.emptySub}>
-                    Open any topic and tap the bookmark icon to save it here
+                    Start studying from the Library tab — your saved items will show up here
                   </Text>
                   <TouchableOpacity
                     style={styles.ctaBtn}
                     onPress={() => navigation.navigate('MainTabs', { screen: 'SubjectsTab' })}
                   >
-                    <Text style={styles.ctaBtnText}>Browse Topics</Text>
+                    <Text style={styles.ctaBtnText}>Explore Library</Text>
                   </TouchableOpacity>
                 </View>
               ) : (

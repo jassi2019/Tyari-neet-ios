@@ -19,6 +19,7 @@ import SetEmail from '../screens/auth/Register/SetEmail';
 import Chapters from '../screens/main/Chapters';
 import Home from '../screens/main/Home';
 import Library from '../screens/main/Library';
+import LibraryBrowse from '../screens/main/LibraryBrowse';
 import Payment from '../screens/main/Payment';
 import PayUCheckout from '../screens/main/PayUCheckout';
 import Plans from '../screens/main/Plans';
@@ -63,9 +64,12 @@ function MainTabs() {
           },
         }}
       />
+      {/* Library tab shows the admin-managed feature content (LibraryBrowse), not the
+          pre-revamp Subjects/Topics browse — owner's request, 30 Dec 2026. The old
+          Subjects screen stays registered as the SubjectSelect stack screen below. */}
       <Tab.Screen
         name="SubjectsTab"
-        component={Subjects}
+        component={LibraryBrowse}
         options={{ title: 'Library' }}
       />
       <Tab.Screen
