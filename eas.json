@@ -51,6 +51,12 @@
       "env": {
         "ENABLE_R8": "1"
       }
+    },
+    "test-r8": {
+      "extends": "test",
+      "env": {
+        "ENABLE_R8": "1"
+      }
     }
   },
   "submit": {
