@@ -19,6 +19,7 @@ import { registerNavigationRef } from './navigation/navigationRef';
 import RootNavigator from './navigation/RootNavigator';
 import OfferPopup from './components/OfferPopup';
 import ApplePurchaseSync from './components/ApplePurchaseSync';
+import UpdateNudge from './components/UpdateNudge';
 
 enableScreens();
 
@@ -43,6 +44,7 @@ function AppShell() {
       <RootNavigator />
       <OfferPopup />
       <ApplePurchaseSync />
+      <UpdateNudge />
     </>
   );
 }
