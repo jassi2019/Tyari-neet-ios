@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { ClipboardList, Home, Notebook, Plus, User } from 'lucide-react-native';
+import { ClipboardList, Home, Notebook, User } from 'lucide-react-native';
 import React, { createContext, useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -36,9 +36,12 @@ type NavItem = {
   label: string;
 };
 
+// The Library tab opens My Library (bookmarks + notes). The old Subjects/Topics
+// browse (pre-revamp content, frozen since Feb 2026) is intentionally not in the
+// nav any more — the admin-managed feature cards on Home are the content catalog.
 const NAV_ITEMS_LEFT: NavItem[] = [
   { icon: Home, routeName: 'HomeTab', label: 'Home' },
-  { icon: Notebook, routeName: 'SubjectsTab', label: 'Library' },
+  { icon: Notebook, routeName: 'LibraryTab', label: 'Library' },
 ];
 
 const NAV_ITEMS_RIGHT: NavItem[] = [
@@ -77,15 +80,6 @@ export const BottomNav = ({ state, navigation }: BottomTabBarProps) => {
   return (
     <View style={styles.container}>
       {NAV_ITEMS_LEFT.map(renderItem)}
-
-      <TouchableOpacity
-        activeOpacity={0.85}
-        onPress={() => handlePress('LibraryTab')}
-        style={[styles.fab, currentRouteName === 'LibraryTab' && styles.fabActive]}
-      >
-        <Plus size={24} color="#fff" strokeWidth={3} />
-      </TouchableOpacity>
-
       {NAV_ITEMS_RIGHT.map(renderItem)}
     </View>
   );
@@ -114,23 +108,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   labelActive: { color: '#92400E' },
-  fab: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#92400E',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#92400E',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.45,
-    shadowRadius: 12,
-    elevation: 6,
-    marginHorizontal: 4,
-  },
-  fabActive: {
-    backgroundColor: '#F6C228',
-  },
 });
 
 export default BottomNav;
