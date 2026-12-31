@@ -39,6 +39,18 @@ else
   ok "Payment.tsx and Plans.tsx clean"
 fi
 
+# Library layout is FINAL (owner, 31 Dec 2026): 4-tab bar, Library tab = My Library
+# (bookmarks/notes), NO content browse on the Library tab. Any release that points a
+# nav item at SubjectsTab or reintroduces a Library browse screen needs the owner's
+# explicit OK via ALLOW_LIBRARY_CHANGE=1 for that one release.
+if [ "${ALLOW_LIBRARY_CHANGE:-0}" != "1" ]; then
+  grep -q "routeName: 'SubjectsTab'" src/components/BottomNavBar/BottomNavBar.tsx 2>/dev/null \
+    && bad "BottomNavBar points a tab at SubjectsTab — the Library layout is final; set ALLOW_LIBRARY_CHANGE=1 only with the owner's OK"
+  [ -f src/screens/main/LibraryBrowse.tsx ] \
+    && bad "LibraryBrowse.tsx exists — the Library layout is final; set ALLOW_LIBRARY_CHANGE=1 only with the owner's OK"
+  ok "Library layout locked (My Library at the Library tab, 4-tab bar)"
+fi
+
 # ---------- 3. secrets (tracked diff + untracked files) ----------
 inf "3/5  secrets scan"
 SECRET_RE='(rzp_live|sk_live|AIza[0-9A-Za-z_-]{20}|merchant_?salt|smtp_?password|BEGIN [A-Z ]*PRIVATE KEY)'
